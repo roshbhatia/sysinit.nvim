@@ -2,6 +2,9 @@ local M = {}
 
 function M.setup(options)
   if options.browse and vim.fn.exists(":Oil") == 2 then
+    if vim.bo.modified then
+      vim.cmd.new()
+    end
     vim.cmd.Oil(vim.fn.getcwd())
   end
   if not options.note_command then
