@@ -3,10 +3,6 @@
     "branch": "main",
     "commit": "a652fcc01bf03946ab94b815be8c80ee157cbe1a"
   },
-  "atlas.nvim": {
-    "branch": "main",
-    "commit": "fb40953462ff922c1084f1338072588c6e0eb0bf"
-  },
   "auto-cmdheight.nvim": {
     "branch": "main",
     "commit": "82619eab0268f27024e1e0981ec3721a003ab2b7"
@@ -194,6 +190,10 @@
   "nvim-window-picker": {
     "branch": "main",
     "commit": "6382540b2ae5de6c793d4aa2e3fe6dbb518505ec"
+  },
+  "octo.nvim": {
+    "branch": "master",
+    "commit": "4b229445735c394ad9659ab28dc9285a26782356"
   },
   "oil.nvim": {
     "branch": "master",

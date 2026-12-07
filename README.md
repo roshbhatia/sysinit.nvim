@@ -11,13 +11,20 @@ The module accepts extra Neovim plugins through Home Manager.
 
 ## GitHub reviews
 
-Run `:Atlas review https://github.com/owner/repo/pull/123` to open the PR.
-Press `Space a r` to pick a PR in the current repository, or `Space a p`
-to browse GitHub pull requests. `Space a n` opens local review notes.
+Run `:Octo https://github.com/owner/repo/pull/123` or use the PR picker to
+open a pull request. Octo uses GitHub CLI authentication.
 
-Atlas shows the diff, threads, and review actions in one view. Its GitHub
-provider uses GitHub CLI authentication. Use `:DiffviewOpen` for local
-working-tree diffs.
+Octo's review mappings are buffer-local. Press `,ob` to read the PR patch
+or `,or` to start or resume a review. Use `,os` in the diff or file panel to
+open the submission window. There, `,oa` approves, `,oc` submits a comment,
+and `,or` requests changes.
+
+Use `,of` for changed files, `,oj` and `,ok` to move between files, and
+`,ov` to toggle whether a file is viewed. In a diff, `,oc` adds an inline
+comment and `,oC` adds a suggestion. Both also work with a visual selection.
+Use `,oq` to leave the review and `,od` to discard a pending review.
+
+Use `:DiffviewOpen` for local working-tree diffs.
 
 ## Local Git and agent activity
 
