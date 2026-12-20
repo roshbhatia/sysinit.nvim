@@ -24,7 +24,6 @@ return {
       rocks = {
         "prec2",
         "tiktoken_core",
-        "wezterm-types",
       },
     },
   },
