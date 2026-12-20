@@ -1,0 +1,23 @@
+README.md
+  s_f800d4e6634a63::t_f4df885456eb05 14-15,17-27
+lazy-lock.json
+  s_f800d4e6634a63::t_b5a266d42bb452 194-197
+lua/plugins/octo.lua
+  s_f800d4e6634a63::t_a66aad66d8d072 1-61,64-69,71-88
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "5bb06ddd2b13a0ec583bc621832b80c87ac379c7",
+  "prompts": {},
+  "sessions": {
+    "s_f800d4e6634a63": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a251d1-7ef6-7ac3-8b0c-7637cea5c700",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
