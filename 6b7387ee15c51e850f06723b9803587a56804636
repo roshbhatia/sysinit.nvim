@@ -1,0 +1,23 @@
+lua/plugins/obsidian.lua
+  s_3589c136bca124::t_b16de8f1aa11a2 40
+  s_3589c136bca124::t_5282005a6ba9e9 39,41
+  s_3589c136bca124::t_c6062d87cba763 1-38,42-67
+lazy-lock.json
+  s_3589c136bca124::t_04355df6d7dbfe 198-201
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "6b7387ee15c51e850f06723b9803587a56804636",
+  "prompts": {},
+  "sessions": {
+    "s_3589c136bca124": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "bfc88730-377c-4d3c-b292-fd97eeb5b42e",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
