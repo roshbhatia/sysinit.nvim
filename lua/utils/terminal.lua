@@ -3,15 +3,15 @@ local M = {}
 local TRANSPARENT_TERMINALS = {
   kitty = true,
   alacritty = true,
-  wezterm = true,
   ghostty = true,
   foot = true,
   contour = true,
   rio = true,
+  rex = true,
 }
 
 function M.is_transparent()
-  if vim.env.KITTY_WINDOW_ID or vim.env.WEZTERM_PANE or vim.env.WT_SESSION then
+  if vim.env.KITTY_WINDOW_ID or vim.env.REX_BLOCK or vim.env.WT_SESSION then
     return true
   end
 
