@@ -105,20 +105,18 @@ busted.describe("plugin specifications", function()
     assert.are.equal("Quit", quit.group)
   end)
 
-  busted.it("emits the WezTerm navigation protocol at editor boundaries", function()
-    local ui_send = vim.api.nvim_ui_send
+  busted.it("publishes the directions Rex should leave to the editor", function()
     local create_autocmd = vim.api.nvim_create_autocmd
     local original_splits = package.loaded["smart-splits"]
-    local messages = {}
+    local saved = { title = vim.o.title, titlestring = vim.o.titlestring, titleold = vim.o.titleold }
     local autocmds = {}
     local split_options
 
-    vim.api.nvim_ui_send = function(value)
-      messages[#messages + 1] = value
-    end
     rawset(vim.api, "nvim_create_autocmd", function(events, options)
-      autocmds[#autocmds + 1] = { events = events, callback = options.callback }
-      return #autocmds
+      for _, event in ipairs(type(events) == "table" and events or { events }) do
+        autocmds[event] = options.callback
+      end
+      return 1
     end)
     package.loaded["smart-splits"] = {
       setup = function(options)
@@ -127,32 +125,45 @@ busted.describe("plugin specifications", function()
     }
 
     local spec = dofile(config_root .. "/lua/plugins/smart-splits.lua")[1]
+    vim.cmd("tabnew")
     spec.init()
     spec.config()
-    split_options.at_edge({ direction = "left" })
-    autocmds[1].callback()
-    autocmds[2].callback()
-
-    vim.api.nvim_ui_send = ui_send
     rawset(vim.api, "nvim_create_autocmd", create_autocmd)
     package.loaded["smart-splits"] = original_splits
 
-    local function user_var(message)
-      local name, encoded = message:match("SetUserVar=([^=]+)=([^\7]+)")
-      return name, vim.base64.decode(encoded)
-    end
+    assert.are.equal("stop", split_options.at_edge)
+    assert.is_false(vim.g.smart_splits_multiplexer_integration)
+    assert.is_true(vim.o.title)
+    assert.are.equal("nvim[] %t", vim.o.titlestring)
+    assert.is_falsy(vim.o.titleold:find("nvim[", 1, true))
 
-    local name, value = user_var(messages[1])
-    assert.are.equal("IS_NVIM", name)
-    assert.are.equal("true", value)
-    name, value = user_var(messages[2])
-    assert.are.equal("SYSINIT_NAV", name)
-    assert.are.equal("left:1", value)
-    name, value = user_var(messages[3])
-    assert.are.equal("IS_NVIM", name)
-    assert.are.equal("true", value)
-    name, value = user_var(messages[4])
-    assert.are.equal("IS_NVIM", name)
-    assert.are.equal("false", value)
+    vim.cmd("vsplit")
+    for _, event in ipairs({ "WinEnter", "WinNew", "WinResized", "VimResized", "TabEnter" }) do
+      vim.o.titlestring = ""
+      autocmds[event]()
+      assert.are.equal("nvim[l] %t", vim.o.titlestring)
+    end
+    vim.cmd("wincmd l | split")
+    autocmds.WinEnter()
+    assert.are.equal("nvim[hj] %t", vim.o.titlestring)
+    vim.cmd("wincmd j")
+    autocmds.WinEnter()
+    assert.are.equal("nvim[hk] %t", vim.o.titlestring)
+
+    vim.cmd("only")
+    autocmds.WinClosed()
+    assert.are.equal("nvim[hk] %t", vim.o.titlestring)
+    vim.wait(100, function()
+      return vim.o.titlestring == "nvim[] %t"
+    end)
+    assert.are.equal("nvim[] %t", vim.o.titlestring)
+
+    autocmds.VimSuspend()
+    assert.is_falsy(vim.o.titlestring:find("nvim[", 1, true))
+    autocmds.VimResume()
+    assert.are.equal("nvim[] %t", vim.o.titlestring)
+
+    vim.cmd("tabclose")
+    vim.o.title, vim.o.titlestring, vim.o.titleold = saved.title, saved.titlestring, saved.titleold
   end)
 end)

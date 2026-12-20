@@ -1,10 +1,3 @@
-local function set_user_var(name, value)
-  local seq = ("\27]1337;SetUserVar=%s=%s\7"):format(name, vim.base64.encode(value))
-  vim.api.nvim_ui_send(seq)
-end
-
-local nav_seq = 0
-
 local function keep(resize)
   return function()
     resize()
@@ -14,13 +7,14 @@ local function keep(resize)
   end
 end
 
-local function ask_wezterm_to_move(direction)
-  nav_seq = nav_seq + 1
-  set_user_var("SYSINIT_NAV", direction .. ":" .. nav_seq)
-end
-
-local function announce_nvim(present)
-  set_user_var("IS_NVIM", present and "true" or "false")
+-- Rex reads the terminal title to route ctrl+h/j/k/l: a key reaches Neovim
+-- only while its letter is in the bracket, otherwise Rex moves pane focus.
+local function publish_title()
+  local current = vim.fn.winnr()
+  local letters = vim.iter({ "h", "j", "k", "l" }):filter(function(key)
+    return vim.fn.winnr(key) ~= current
+  end)
+  vim.o.titlestring = "nvim[" .. letters:join("") .. "] %t"
 end
 
 return {
@@ -28,27 +22,31 @@ return {
     "mrjones2014/smart-splits.nvim",
     event = "VeryLazy",
     init = function()
-      if vim.env.TERM_PROGRAM == "WezTerm" or vim.env.WEZTERM_PANE then
-        vim.g.smart_splits_multiplexer_integration = false
-      end
-      announce_nvim(true)
-      vim.api.nvim_create_autocmd({ "UIEnter", "VimResume" }, {
+      vim.g.smart_splits_multiplexer_integration = false
+      vim.o.title = true
+      vim.o.titleold = vim.fn.fnamemodify(vim.fn.getcwd(), ":t")
+      publish_title()
+      vim.api.nvim_create_autocmd({ "WinEnter", "WinNew", "WinResized", "VimResized", "TabEnter", "VimResume" }, {
+        callback = publish_title,
+      })
+      vim.api.nvim_create_autocmd("WinClosed", {
         callback = function()
-          announce_nvim(true)
+          vim.schedule(publish_title)
         end,
       })
-      vim.api.nvim_create_autocmd({ "VimSuspend", "VimLeavePre" }, {
+      vim.api.nvim_create_autocmd("VimSuspend", {
         callback = function()
-          announce_nvim(false)
+          vim.o.titlestring = vim.o.titleold:gsub("%%", "%%%%")
+          vim.cmd.redraw()
         end,
       })
     end,
     config = function()
       local ft = require("utils.filetypes")
       local smart_splits = require("smart-splits")
-      local function at_edge(ctx)
-        ask_wezterm_to_move(ctx.direction)
-      end
+      -- Rex moves pane focus itself at an editor edge, so a key that still
+      -- arrives there must not wrap.
+      local at_edge = "stop"
       local options = {
         ignored_filetypes = ft.sidebar_filetypes,
         ignored_buftypes = ft.utility_buftypes,

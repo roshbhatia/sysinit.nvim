@@ -90,21 +90,22 @@ busted.describe("formatter ownership", function()
   end)
 end)
 
-busted.describe("WezTerm UI routing", function()
-  busted.it("uses the UI channel and disables the duplicate mux owner", function()
-    local old_term, old_send = vim.env.TERM_PROGRAM, vim.api.nvim_ui_send
+busted.describe("Rex navigation routing", function()
+  busted.it("publishes a title marker and disables the duplicate mux owner", function()
+    local old_send = vim.api.nvim_ui_send
     local old_mux = vim.g.smart_splits_multiplexer_integration
+    local saved = { title = vim.o.title, titlestring = vim.o.titlestring, titleold = vim.o.titleold }
     local messages = {}
-    vim.env.TERM_PROGRAM = "WezTerm"
     vim.api.nvim_ui_send = function(value)
       table.insert(messages, value)
     end
     dofile(vim.env.SYSINIT_NVIM_CONFIG .. "/lua/plugins/smart-splits.lua")[1].init()
     assert.is_false(vim.g.smart_splits_multiplexer_integration)
-    assert.are.equal(1, #messages)
-    assert.is_truthy(messages[1]:find("IS_NVIM", 1, true))
+    assert.are.equal(0, #messages)
+    assert.is_true(vim.o.title)
+    assert.is_truthy(vim.o.titlestring:match("^nvim%[[hjkl]*%] "))
     vim.api.nvim_ui_send = old_send
-    vim.env.TERM_PROGRAM = old_term
     vim.g.smart_splits_multiplexer_integration = old_mux
+    vim.o.title, vim.o.titlestring, vim.o.titleold = saved.title, saved.titlestring, saved.titleold
   end)
 end)
