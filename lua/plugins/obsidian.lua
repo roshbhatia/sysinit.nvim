@@ -1,4 +1,18 @@
 local vault = vim.fs.normalize("~/orgfiles")
+local template = vim.fn.stdpath("config") .. "/templates/obsidian-note.md"
+
+local function yaml_title(ctx)
+  local title = ctx.partial_note and ctx.partial_note:display_name() or ""
+  if
+    title:find(": ", 1, true)
+    or title:find(" #", 1, true)
+    or title:match("^[%[%]{}&*!|>'\"%%@`#,?:-]")
+    or title:match("^[%d.:-]+$")
+  then
+    return '"' .. title:gsub("\\", "\\\\"):gsub('"', '\\"') .. '"'
+  end
+  return title
+end
 
 return {
   {
@@ -24,11 +38,21 @@ return {
         notes_subdir = "inbox",
         new_notes_location = "notes_subdir",
         note_id_func = require("obsidian.builtin").title_id,
+        -- Saves must not rewrite existing notes; new notes get frontmatter from the template.
         frontmatter = {
           enabled = false,
         },
+        note = {
+          template = template,
+        },
+        templates = {
+          substitutions = {
+            yaml_title = yaml_title,
+          },
+        },
         daily_notes = {
           folder = "inbox",
+          template = template,
         },
         attachments = {
           folder = "assets",
