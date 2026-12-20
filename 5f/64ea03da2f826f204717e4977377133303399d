@@ -1,0 +1,23 @@
+checks/neovim/preview_spec.lua
+  s_10d65cf4c3be8c::t_7bbf544341ce1b 15,25,32,35,41,45,49-53,56
+lua/utils/glow_preview.lua
+  s_10d65cf4c3be8c::t_c7178cd35b03df 14,23-25,28-33,73,86,98
+lua/utils/rex_terminal.lua
+  s_10d65cf4c3be8c::t_d01bbd3ba8daee 1-60
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "5f64ea03da2f826f204717e4977377133303399d",
+  "prompts": {},
+  "sessions": {
+    "s_10d65cf4c3be8c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "914713f7-d5e6-48e5-a15e-3a485ccfff7c",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
