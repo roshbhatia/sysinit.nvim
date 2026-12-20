@@ -1,0 +1,21 @@
+workbench/lua/sysinit_workbench/review.lua
+  s_10d65cf4c3be8c::t_e2175552008e6c 48-49,51,55
+workbench/lua/sysinit_workbench/review_terminal.lua
+  s_10d65cf4c3be8c::t_70bc6bb0a265a2 1-7,10,16,23-25,30,32
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "28a903a0dbb7449af9397ee067f39d35ce8faf7d",
+  "prompts": {},
+  "sessions": {
+    "s_10d65cf4c3be8c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "914713f7-d5e6-48e5-a15e-3a485ccfff7c",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
