@@ -9,14 +9,9 @@ local function owns_window()
     and vim.api.nvim_win_get_buf(preview.window) == preview.buffer
 end
 
-local function ty(args)
-  local result = vim.system(vim.list_extend({ "ty" }, args), { text = true }):wait(2500)
-  return result.code == 0 and result.stdout or nil
-end
-
 local function close()
   if preview.pane then
-    ty({ "pane", "close", preview.pane })
+    require("utils.rex_terminal").close(preview.pane)
   end
   if owns_window() then
     vim.api.nvim_win_close(preview.window, true)
@@ -25,34 +20,18 @@ local function close()
 end
 
 local function adjacent(path, focus)
-  local parent = vim.env.WEZTERM_PANE
-  if not parent or vim.fn.executable("ty") ~= 1 then
+  local rex = require("utils.rex_terminal")
+  local parent = rex.block()
+  if not parent then
     return nil
   end
-  local output = ty({
-    "pane",
-    "spawn",
-    parent,
-    "--direction",
-    "right",
-    "--percent",
-    "42",
-    "--cwd",
-    vim.fs.dirname(path),
-    "--",
-    "glow",
-    "--tui",
-    "--",
-    path,
+  return rex.spawn(parent, { "glow", "--tui", "--", path }, {
+    direction = "right",
+    ratio = 42,
+    cwd = vim.fs.dirname(path),
+    label = "preview",
+    focus = focus ~= false,
   })
-  if not output then
-    return nil
-  end
-  local result = vim.json.decode(output)
-  if focus == false then
-    ty({ "pane", "focus", parent })
-  end
-  return tostring(result.pane_id)
 end
 
 local function split(path, glow, focus)
@@ -91,7 +70,7 @@ function M.open(path, opts)
   return {
     ok = true,
     renderer = glow and "glow" or "buffer",
-    surface = preview.pane and "wezterm" or "split",
+    surface = preview.pane and "rex" or "split",
   }
 end
 
@@ -104,7 +83,7 @@ function M.setup()
     group = group,
     callback = function()
       if preview.pane then
-        ty({ "pane", "close", preview.pane })
+        require("utils.rex_terminal").close(preview.pane)
       end
     end,
   })
@@ -116,11 +95,7 @@ function M.setup()
       end
       local visible = owns_window()
       if preview.pane then
-        local output = ty({ "panes" })
-        local panes = output and vim.json.decode(output).panes or {}
-        visible = vim.iter(panes):any(function(pane)
-          return tostring(pane.pane_id) == preview.pane
-        end)
+        visible = require("utils.rex_terminal").exists(preview.pane)
       end
       if visible then
         M.open(preview.path, { focus = false })
