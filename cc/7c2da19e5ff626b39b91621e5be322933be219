@@ -1,0 +1,23 @@
+checks/neovim/composition_spec.lua
+  s_10d65cf4c3be8c::t_8eea6f07f13844 93-95,97,104-106,109
+checks/neovim/plugins_spec.lua
+  s_10d65cf4c3be8c::t_cd9a91b3dcb0b9 108,111,116-119,128,134-144,146-164,166-167
+lua/plugins/smart-splits.lua
+  s_10d65cf4c3be8c::t_5e835eefa48da7 10-17,25-32,34,37,39-40,47-49
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "cc7c2da19e5ff626b39b91621e5be322933be219",
+  "prompts": {},
+  "sessions": {
+    "s_10d65cf4c3be8c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "914713f7-d5e6-48e5-a15e-3a485ccfff7c",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
