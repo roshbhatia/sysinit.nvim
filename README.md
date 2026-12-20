@@ -14,10 +14,11 @@ The module accepts extra Neovim plugins through Home Manager.
 Run `:Octo https://github.com/owner/repo/pull/123` or use the PR picker to
 open a pull request. Octo uses GitHub CLI authentication.
 
-Octo's review mappings are buffer-local. Press `,ob` to read the PR patch
-or `,or` to start or resume a review. Use `,os` in the diff or file panel to
-open the submission window. There, `,oa` approves, `,oc` submits a comment,
-and `,or` requests changes.
+Octo's review mappings are buffer-local. Press `,ob` to browse the changes
+in a side-by-side Neovim diff without starting a review, or `,or` to start or
+resume one. Use `,os` in the diff or file panel to open the submission
+window. There, `,oa` approves, `,oc` submits a comment, and `,or` requests
+changes.
 
 Use `,of` for changed files, `,oj` and `,ok` to move between files, and
 `,ov` to toggle whether a file is viewed. In a diff, `,oc` adds an inline

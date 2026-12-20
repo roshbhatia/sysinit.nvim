@@ -25,7 +25,6 @@ local review_files = {
 local keys = {
   pull_request = vim.tbl_extend("error", comments, {
     review = "r",
-    show_pr_diff = "b",
     list_changed_files = "f",
     list_commits = "h",
     reload = "l",
@@ -63,6 +62,9 @@ return {
   {
     "pwntester/octo.nvim",
     cmd = "Octo",
+    init = function()
+      vim.treesitter.language.register("markdown", "octo")
+    end,
     dependencies = {
       "nvim-lua/plenary.nvim",
       "folke/snacks.nvim",
@@ -85,6 +87,11 @@ return {
         mappings_disable_default = true,
         mappings = mappings,
       }
+    end,
+    config = function(_, opts)
+      require("octo").setup(opts)
+      -- Octo's own diff action shows a raw patch; browse opens the side-by-side review.
+      Snacks.keymap.set("n", "<localleader>ob", "<cmd>Octo review browse<cr>", { ft = "octo", desc = "Browse PR diff" })
     end,
   },
 }
