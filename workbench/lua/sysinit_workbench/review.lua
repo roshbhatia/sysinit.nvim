@@ -45,15 +45,14 @@ local function setup_standalone(reviewr, options)
     return mark_turn(opts)
   end
 
+  -- Feedback goes only to the agent in the owning Rex block. Reviewr's own
+  -- detection needs REX_SESSION, which Rex does not export to its panes.
   local transport = require("reviewr.transport")
-  local detect = transport.detect
-  transport.detect = function(repo)
+  transport.detect = function()
     if not options.owner or (options.available and not options.available()) then
       return {}
     end
-    return vim.tbl_filter(function(candidate)
-      return candidate.transport == "wezterm" and candidate.id == options.owner
-    end, detect(repo))
+    return { transport.rex_candidate(options.owner) }
   end
   vim.g.reviewr_standalone = true
 end
