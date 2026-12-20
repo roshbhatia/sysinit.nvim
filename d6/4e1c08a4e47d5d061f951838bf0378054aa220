@@ -1,0 +1,25 @@
+README.md
+  s_3589c136bca124::t_3187dbea95a299 17-21
+lazy-lock.json
+  s_3589c136bca124::t_ac9eebcfe1ae27 218-221
+lua/plugins/octo.lua
+  s_3589c136bca124::t_40ea625c6e573a 65-67,91-95
+lua/plugins/render-markdown.lua
+  s_3589c136bca124::t_b4a9b759ee1813 1-15
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "d64e1c08a4e47d5d061f951838bf0378054aa220",
+  "prompts": {},
+  "sessions": {
+    "s_3589c136bca124": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "bfc88730-377c-4d3c-b292-fd97eeb5b42e",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
