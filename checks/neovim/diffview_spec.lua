@@ -61,4 +61,38 @@ busted.describe("Diffview integration", function()
     vim.cmd.DiffviewClose()
     assert.are.equal(tabs, #vim.api.nvim_list_tabpages())
   end)
+
+  busted.it("opens the last recorded agent turn from its key", function()
+    git("init", "--quiet")
+    local before = vim.trim(vim.system({ "git", "-C", repository, "write-tree" }, { text = true }):wait().stdout)
+    vim.fn.writefile({ "turn edit" }, repository .. "/turn.txt")
+    git("add", "turn.txt")
+    local after = vim.trim(vim.system({ "git", "-C", repository, "write-tree" }, { text = true }):wait().stdout)
+    local turn = "0123456789abcdef"
+    git("update-ref", "refs/worktree/sysinit/turn-reviews/" .. turn .. "/before", before)
+    git("update-ref", "refs/worktree/sysinit/turn-reviews/" .. turn .. "/after", after)
+    vim.fn.chdir(repository)
+    local state = vim.fn.tempname()
+    local record = state .. "/agent-diff/links/retention/" .. vim.fn.sha256(vim.uv.fs_realpath(repository))
+    vim.fn.mkdir(record, "p")
+    vim.fn.writefile({ turn }, record .. "/last-completed")
+    local saved = vim.env.XDG_STATE_HOME
+    vim.env.XDG_STATE_HOME = state
+
+    local spec = dofile(vim.env.SYSINIT_NVIM_CONFIG .. "/lua/plugins/diffview.lua")[1]
+    require("diffview").setup(spec.opts)
+    local key = vim.iter(spec.keys):find(function(mapping)
+      return mapping[1] == "<leader>dt"
+    end)
+    key[2]()
+    vim.env.XDG_STATE_HOME = saved
+    vim.fn.delete(state, "rf")
+
+    local view
+    assert.is_true(vim.wait(4000, function()
+      view = require("diffview.lib").get_current_view()
+      return view ~= nil and view.ready == true and view.files:len() == 1
+    end))
+    assert.are.equal(after, tostring(view.right.commit))
+  end)
 end)
