@@ -21,13 +21,9 @@ local function prepare_index()
   vim.env.GIT_INDEX_FILE = index.temporary
 end
 
--- Reviewr leaves untracked files out of a review; a private copy of the index
--- that lists them as intended additions brings them in.
-local function include_untracked(reviewr)
+local function setup_standalone(reviewr, options)
   local resolved = git({ "rev-parse", "--path-format=absolute", "--git-path", "index" })
-  if resolved.code ~= 0 then
-    return
-  end
+  assert(resolved.code == 0, resolved.stderr)
   local directory = vim.fn.tempname()
   assert(vim.fn.mkdir(directory, "", 448) == 1)
   index = { source = vim.trim(resolved.stdout), temporary = directory .. "/index" }
@@ -48,59 +44,61 @@ local function include_untracked(reviewr)
     prepare_index()
     return mark_turn(opts)
   end
+
+  -- Feedback goes only to the agent in the owning Rex block. Reviewr's own
+  -- detection needs REX_SESSION, which Rex does not export to its panes.
+  local transport = require("reviewr.transport")
+  transport.detect = function()
+    if not options.owner or (options.available and not options.available()) then
+      return {}
+    end
+    return { transport.rex_candidate(options.owner) }
+  end
+  vim.g.reviewr_standalone = true
 end
 
--- Reviewr finds agents and follows their turns only when REX_SESSION names
--- its session, and Rex exports just REX_BLOCK to a pane.
-local function name_session()
-  if (vim.env.REX_SESSION or "") ~= "" or (vim.env.REX_BLOCK or "") == "" then
-    return
-  end
-  local agent = vim.g.reviewr_agent
-  local session = type(agent) == "table" and agent.session
-  if not session then
-    local result = vim.system({ "rex", "block", "inspect", vim.env.REX_BLOCK, "--json" }, { text = true }):wait(1500)
-    local ok, block = pcall(vim.json.decode, result.code == 0 and result.stdout or "")
-    session = ok and type(block) == "table" and block.session_id
-  end
-  if type(session) == "string" then
-    vim.env.REX_SESSION = session
-  end
-end
-
--- Opens the review of `scope`, or of the uncommitted changes without one. A
--- Neovim that Reviewr's Rex module started only for the review (it sets
--- vim.g.reviewr_standalone) also reviews untracked files.
-function M.open(scope)
+function M.open(options)
+  options = options or {}
   require("sysinit_workbench.review_layout").setup()
   local reviewr = require("reviewr")
-  name_session()
-  reviewr.setup({ send_mode = "queue" })
-  if vim.g.reviewr_standalone and not index then
-    include_untracked(reviewr)
+  reviewr.setup({ send_mode = "queue", baseline_trigger = "manual" })
+  local range = options.range and { options.range[1], options.range[2], "turn" }
+  if options.standalone and not index then
+    setup_standalone(reviewr, options)
   end
-  if scope then
-    return reviewr.set_scope(scope) ~= nil
+
+  local opened = reviewr.open(range)
+  if opened and vim.g.reviewr_standalone then
+    vim.g.sysinit_review_ready = 1
   end
-  return reviewr.open()
+  return opened
 end
 
--- The command Reviewr's Rex module runs in the Neovim it starts. Startup
--- commands run before VimEnter, where the session restore and the dashboard
--- would cover the review, so the session is left alone and the review waits.
-function M.start(scope)
-  vim.g.sysinit_pr_review = true
-  if vim.v.vim_did_enter == 1 then
-    return M.open(scope)
+function M.refresh()
+  return require("reviewr").refresh() and 1 or 0
+end
+
+function M.select(refresh, range)
+  local ui = require("reviewr.ui")
+  if not ui.is_open() then
+    return 0
   end
-  vim.api.nvim_create_autocmd("VimEnter", {
-    once = true,
-    callback = function()
-      vim.schedule(function()
-        M.open(scope)
-      end)
-    end,
-  })
+  ui.focus_tab()
+  local state = require("reviewr.state").get()
+  if range then
+    if state.base_ref ~= range[1] or state.head_ref ~= range[2] then
+      require("reviewr").open({ range[1], range[2], "turn" })
+    end
+  elseif refresh then
+    if state.head_ref and state.scope.name == "turn" then
+      require("reviewr").set_scope("uncommitted")
+    end
+    if M.refresh() ~= 1 then
+      return 0
+    end
+  end
+  local review_tab = vim.api.nvim_win_get_tabpage(ui.panes().right_win)
+  return vim.api.nvim_get_current_tabpage() == review_tab and 1 or 0
 end
 
 return M
