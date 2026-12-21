@@ -7,36 +7,12 @@ local function find_window(file)
   end
 end
 
-local function review_window(file)
-  local reviewr = require("reviewr")
-  local ui = require("reviewr.ui")
-  ui.focus_tab()
-  local state = require("reviewr.state").get()
-  local path = state and vim.fs.relpath(state.repo, file)
-  if not path then
-    return nil
-  end
-  local includes_file = vim.iter(state.files or {}):any(function(entry)
-    return entry.path == path
-  end)
-  if (state.head_ref or not includes_file) and not reviewr.set_scope("uncommitted") then
-    return nil
-  end
-  if reviewr.open_file(path) then
-    return ui.panes().right_win
-  end
-end
-
-local function jump(position, review)
+local function jump(position)
   local win
-  if review then
-    win = review_window(position.file)
-  else
-    vim.wait(750, function()
-      win = find_window(position.file)
-      return win ~= nil
-    end, 20)
-  end
+  vim.wait(750, function()
+    win = find_window(position.file)
+    return win ~= nil
+  end, 20)
   if not win then
     return false
   end
