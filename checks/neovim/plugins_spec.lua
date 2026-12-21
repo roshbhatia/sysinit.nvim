@@ -111,6 +111,11 @@ busted.describe("plugin specifications", function()
     local saved = { title = vim.o.title, titlestring = vim.o.titlestring, titleold = vim.o.titleold }
     local autocmds = {}
     local split_options
+    -- An invisible marker: U+2063, then U+200B, U+200C, U+200D and U+2060 for h, j, k and l.
+    local marks = { h = "\226\128\139", j = "\226\128\140", k = "\226\128\141", l = "\226\129\160" }
+    local function title(directions)
+      return "%t\226\129\163" .. directions:gsub(".", marks)
+    end
 
     rawset(vim.api, "nvim_create_autocmd", function(events, options)
       for _, event in ipairs(type(events) == "table" and events or { events }) do
@@ -134,34 +139,34 @@ busted.describe("plugin specifications", function()
     assert.are.equal("stop", split_options.at_edge)
     assert.is_false(vim.g.smart_splits_multiplexer_integration)
     assert.is_true(vim.o.title)
-    assert.are.equal("nvim[] %t", vim.o.titlestring)
-    assert.is_falsy(vim.o.titleold:find("nvim[", 1, true))
+    assert.are.equal(title(""), vim.o.titlestring)
+    assert.is_falsy(vim.o.titleold:find("\226\129\163", 1, true))
 
     vim.cmd("vsplit")
     for _, event in ipairs({ "WinEnter", "WinNew", "WinResized", "VimResized", "TabEnter" }) do
       vim.o.titlestring = ""
       autocmds[event]()
-      assert.are.equal("nvim[l] %t", vim.o.titlestring)
+      assert.are.equal(title("l"), vim.o.titlestring)
     end
     vim.cmd("wincmd l | split")
     autocmds.WinEnter()
-    assert.are.equal("nvim[hj] %t", vim.o.titlestring)
+    assert.are.equal(title("hj"), vim.o.titlestring)
     vim.cmd("wincmd j")
     autocmds.WinEnter()
-    assert.are.equal("nvim[hk] %t", vim.o.titlestring)
+    assert.are.equal(title("hk"), vim.o.titlestring)
 
     vim.cmd("only")
     autocmds.WinClosed()
-    assert.are.equal("nvim[hk] %t", vim.o.titlestring)
+    assert.are.equal(title("hk"), vim.o.titlestring)
     vim.wait(100, function()
-      return vim.o.titlestring == "nvim[] %t"
+      return vim.o.titlestring == title("")
     end)
-    assert.are.equal("nvim[] %t", vim.o.titlestring)
+    assert.are.equal(title(""), vim.o.titlestring)
 
     autocmds.VimSuspend()
-    assert.is_falsy(vim.o.titlestring:find("nvim[", 1, true))
+    assert.is_falsy(vim.o.titlestring:find("\226\129\163", 1, true))
     autocmds.VimResume()
-    assert.are.equal("nvim[] %t", vim.o.titlestring)
+    assert.are.equal(title(""), vim.o.titlestring)
 
     vim.cmd("tabclose")
     vim.o.title, vim.o.titlestring, vim.o.titleold = saved.title, saved.titlestring, saved.titleold

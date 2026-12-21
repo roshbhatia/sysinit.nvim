@@ -103,7 +103,7 @@ busted.describe("Rex navigation routing", function()
     assert.is_false(vim.g.smart_splits_multiplexer_integration)
     assert.are.equal(0, #messages)
     assert.is_true(vim.o.title)
-    assert.is_truthy(vim.o.titlestring:match("^nvim%[[hjkl]*%] "))
+    assert.is_truthy(vim.o.titlestring:find("^%%t\226\129\163"))
     vim.api.nvim_ui_send = old_send
     vim.g.smart_splits_multiplexer_integration = old_mux
     vim.o.title, vim.o.titlestring, vim.o.titleold = saved.title, saved.titlestring, saved.titleold

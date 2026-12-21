@@ -8,13 +8,25 @@ local function keep(resize)
 end
 
 -- Rex reads the terminal title to route ctrl+h/j/k/l: a key reaches Neovim
--- only while its letter is in the bracket, otherwise Rex moves pane focus.
+-- only while that direction still has a window, otherwise Rex moves pane
+-- focus. The marker is made of zero-width characters, so the title shows the
+-- file name alone: U+2063 says that Neovim is here, and one character
+-- follows for each direction that has a window.
+local SENTINEL = "\226\129\163"
+local DIRECTIONS = { h = "\226\128\139", j = "\226\128\140", k = "\226\128\141", l = "\226\129\160" }
+
 local function publish_title()
   local current = vim.fn.winnr()
-  local letters = vim.iter({ "h", "j", "k", "l" }):filter(function(key)
+  local marker = vim.iter({ "h", "j", "k", "l" }):filter(function(key)
     return vim.fn.winnr(key) ~= current
   end)
-  vim.o.titlestring = "nvim[" .. letters:join("") .. "] %t"
+  vim.o.titlestring = "%t"
+    .. SENTINEL
+    .. marker
+      :map(function(key)
+        return DIRECTIONS[key]
+      end)
+      :join("")
 end
 
 return {
