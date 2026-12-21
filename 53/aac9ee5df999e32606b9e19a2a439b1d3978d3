@@ -1,0 +1,21 @@
+README.md
+  s_10d65cf4c3be8c::t_3b78e7789b74fe 12,14-17
+lua/plugins/render-markdown.lua
+  s_10d65cf4c3be8c::t_03e30d4bfb43ac 5,11
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "53aac9ee5df999e32606b9e19a2a439b1d3978d3",
+  "prompts": {},
+  "sessions": {
+    "s_10d65cf4c3be8c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "914713f7-d5e6-48e5-a15e-3a485ccfff7c",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
