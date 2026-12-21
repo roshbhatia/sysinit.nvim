@@ -191,10 +191,6 @@
     "branch": "main",
     "commit": "6382540b2ae5de6c793d4aa2e3fe6dbb518505ec"
   },
-  "octo.nvim": {
-    "branch": "master",
-    "commit": "4b229445735c394ad9659ab28dc9285a26782356"
-  },
   "obsidian.nvim": {
     "branch": "main",
     "commit": "15af492b64f4677959fe95008f1d5b782fe1f86a"

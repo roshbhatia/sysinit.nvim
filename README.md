@@ -9,16 +9,12 @@ The module uses the pinned source. Set `programs.sysinit-neovim.configPath` to a
 
 The module accepts extra Neovim plugins through Home Manager.
 
-## GitHub reviews
+## Reviews in Diffview
 
-Run `:Octo https://github.com/owner/repo/pull/123` or use the PR picker to
-open a pull request. Octo uses GitHub CLI authentication.
-
-Octo's review mappings are buffer-local. Press `,ob` to browse the changes
-in a side-by-side Neovim diff without starting a review, or `,or` to start or
-resume one. Use `,os` in the diff or file panel to open the submission
-window. There, `,oa` approves, `,oc` submits a comment, and `,or` requests
-changes.
+`<leader>dp` opens the pull request of the current branch in Diffview, from
+its merge base with the base branch to `HEAD`. GitHub CLI names the base.
+`<leader>dt` opens the edits of the last agent turn that the dotfiles'
+review hook recorded for the checkout, the range its printed link opens.
 
 Use `,of` for changed files, `,oj` and `,ok` to move between files, and
 `,ov` to toggle whether a file is viewed. In a diff, `,oc` adds an inline
