@@ -1,0 +1,25 @@
+workbench/lua/sysinit_workbench/directory_review.lua
+  s_10d65cf4c3be8c::t_b9171868bc807e 1-51
+workbench/lua/sysinit_workbench/review.lua
+  s_10d65cf4c3be8c::t_87e670d7721851 24,26,48-55,57,60-61,64-67,69-72,74-78,81-84,86-101
+workbench/lua/sysinit_workbench/review_terminal.lua
+  s_10d65cf4c3be8c::t_0540a32fd3b255 1-37
+workbench/lua/sysinit_workbench/source.lua
+  s_10d65cf4c3be8c::t_e922f06bdbafc8 1-55
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "518c6ce92f6ff311c74ec8198f674b8530e38dbd",
+  "prompts": {},
+  "sessions": {
+    "s_10d65cf4c3be8c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "914713f7-d5e6-48e5-a15e-3a485ccfff7c",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
