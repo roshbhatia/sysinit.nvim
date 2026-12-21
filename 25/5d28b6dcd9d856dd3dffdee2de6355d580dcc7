@@ -1,0 +1,21 @@
+after/plugin/rex-resume.lua
+  s_10d65cf4c3be8c::t_85278c246e63b0 1-37
+checks/neovim/rex_spec.lua
+  s_10d65cf4c3be8c::t_607f0f10003628 1-47
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "255d28b6dcd9d856dd3dffdee2de6355d580dcc7",
+  "prompts": {},
+  "sessions": {
+    "s_10d65cf4c3be8c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "914713f7-d5e6-48e5-a15e-3a485ccfff7c",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
