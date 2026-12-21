@@ -61,7 +61,12 @@ return {
       "DiffviewFileHistory",
       "DiffviewRefresh",
     },
-    opts = {},
+    opts = {
+      -- The file list sits under the diff, so both sides keep the full width.
+      file_panel = {
+        win_config = { position = "bottom", height = 12 },
+      },
+    },
     keys = {
       {
         "<leader>dd",
